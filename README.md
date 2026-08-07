@@ -238,6 +238,10 @@ Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines
 
 Whether it's adding support for a new ONVIF operation, testing against a camera model we haven't tried, or improving documentation -- every contribution helps build the Swift camera ecosystem.
 
+## Verify
+
+Agents must run `./verify.sh` before presenting work.
+
 ## License
 
 MIT License. See [LICENSE](LICENSE) for details.
