@@ -11,3 +11,6 @@ Package.resolved
 # Fuzz harness ephemeral output (regenerated each /loop iteration)
 /tests/fuzz/failures/
 
+
+# Local launch-announcement drafts
+drafts/
