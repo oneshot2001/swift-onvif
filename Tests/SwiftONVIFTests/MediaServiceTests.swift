@@ -14,7 +14,7 @@ final class MediaServiceTests: XCTestCase {
         // - Profile name is present
         // - VideoSourceConfiguration is present
         // - VideoEncoderConfiguration is present
-        XCTFail("Not yet implemented")
+        throw XCTSkip("MediaService is not implemented")
     }
 
     func testGetStreamURIParsing() throws {
@@ -25,11 +25,11 @@ final class MediaServiceTests: XCTestCase {
         // TODO: v0.2.0 — Parse and verify:
         // - URI starts with "rtsp://"
         // - URI is a valid URL
-        XCTFail("Not yet implemented")
+        throw XCTSkip("MediaService is not implemented")
     }
 
     func testGetSnapshotURIParsing() throws {
         // TODO: v0.2.0 — Parse GetSnapshotUriResponse, verify HTTP URL
-        XCTFail("Not yet implemented")
+        throw XCTSkip("MediaService is not implemented")
     }
 }

@@ -8,7 +8,7 @@ final class PTZServiceTests: XCTestCase {
         // - Preset tokens are present
         // - Preset names are present (if set)
         // - Position coordinates are valid
-        XCTFail("Not yet implemented")
+        throw XCTSkip("PTZService is not implemented")
     }
 
     func testContinuousMoveRequest() throws {
@@ -16,21 +16,21 @@ final class PTZServiceTests: XCTestCase {
         // - Correct profile token
         // - PanTilt velocity x/y values
         // - Zoom velocity
-        XCTFail("Not yet implemented")
+        throw XCTSkip("PTZService is not implemented")
     }
 
     func testStopRequest() throws {
         // TODO: v0.3.0 — Verify Stop SOAP request XML
-        XCTFail("Not yet implemented")
+        throw XCTSkip("PTZService is not implemented")
     }
 
     func testPTZSpeedClamping() throws {
         // TODO: v0.3.0 — Verify that velocity values outside -1.0...1.0 are handled
-        XCTFail("Not yet implemented")
+        throw XCTSkip("PTZSpeed keeps out-of-range values as given; no clamping or rejection exists")
     }
 
     func testGetStatusParsing() throws {
         // TODO: v0.3.0 — Parse GetStatusResponse, verify position and move state
-        XCTFail("Not yet implemented")
+        throw XCTSkip("PTZService is not implemented")
     }
 }

@@ -3,38 +3,52 @@ import XCTest
 
 final class AuthTests: XCTestCase {
 
-    func testUsernameTokenDigest() throws {
-        // TODO: v0.1.0 — Test WS-Security UsernameToken generation
-        // Given a known username, password, nonce, and timestamp,
-        // verify the digest matches the expected SHA1(nonce + created + password) value.
-        //
-        // Known test vector:
-        //   Username: "admin"
-        //   Password: "password123"
-        //   Nonce (base64): known value
-        //   Created: "2026-04-09T12:00:00Z"
-        //   Expected PasswordDigest: computed from above
-        XCTFail("Not yet implemented")
+    private let credential = ONVIFCredential(username: "admin", password: "password123")
+
+    private func knownToken() -> WSSecurity.UsernameToken {
+        WSSecurity.usernameToken(credential: credential, nonce: Data(0..<16), created: "2026-04-09T12:00:00Z")
     }
 
-    func testNonceIsRandom() throws {
-        // TODO: v0.1.0 — Generate two tokens and verify nonces differ
-        XCTFail("Not yet implemented")
+    func testUsernameTokenDigest() throws {
+        let token = knownToken()
+        XCTAssertEqual(token.username, "admin")
+        XCTAssertEqual(token.nonce, "AAECAwQFBgcICQoLDA0ODw==")
+        XCTAssertEqual(token.created, "2026-04-09T12:00:00Z")
+        // python3 -c "import hashlib,base64; print(base64.b64encode(hashlib.sha1(bytes(range(16))+b'2026-04-09T12:00:00Z'+b'password123').digest()).decode())"
+        XCTAssertEqual(token.passwordDigest, "EujmzP/1AOkPCR2u14wAVGMcgBg=")
+
+        let live = WSSecurity.usernameToken(credential: credential)
+        let replayed = WSSecurity.usernameToken(
+            credential: credential,
+            nonce: try XCTUnwrap(Data(base64Encoded: live.nonce)),
+            created: live.created
+        )
+        XCTAssertEqual(live.passwordDigest, replayed.passwordDigest, "usernameToken(credential:) digest differs from the pinned seam")
+    }
+
+    func testNonceIsSixteenBytesAndDiffersBetweenTokens() throws {
+        let first = WSSecurity.usernameToken(credential: credential)
+        let second = WSSecurity.usernameToken(credential: credential)
+        XCTAssertNotEqual(first.nonce, second.nonce)
+        XCTAssertEqual(Data(base64Encoded: first.nonce)?.count, 16)
     }
 
     func testTimestampFormat() throws {
-        // TODO: v0.1.0 — Verify Created timestamp is valid ISO 8601 UTC format
-        XCTFail("Not yet implemented")
+        let created = WSSecurity.usernameToken(credential: credential).created
+        XCTAssertNotNil(created.range(of: #"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$"#, options: .regularExpression), created)
+        XCTAssertNotNil(ISO8601DateFormatter().date(from: created), created)
     }
 
     func testSecurityXMLOutput() throws {
-        // TODO: v0.1.0 — Verify the generated XML contains all required WS-Security elements:
-        // <wsse:Security>
-        //   <wsse:UsernameToken>
-        //     <wsse:Username>
-        //     <wsse:Password Type="...#PasswordDigest">
-        //     <wsse:Nonce EncodingType="...#Base64Binary">
-        //     <wsu:Created>
-        XCTFail("Not yet implemented")
+        let xml = knownToken().xmlElement
+        XCTAssertTrue(XMLParser(data: Data(xml.utf8)).parse())
+        XCTAssertEqual(xml, [
+            #"<wsse:Security xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd" "#,
+            #"xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd">"#,
+            "<wsse:UsernameToken><wsse:Username>admin</wsse:Username>",
+            ##"<wsse:Password Type="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-username-token-profile-1.0#PasswordDigest">EujmzP/1AOkPCR2u14wAVGMcgBg=</wsse:Password>"##,
+            ##"<wsse:Nonce EncodingType="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-soap-message-security-1.0#Base64Binary">AAECAwQFBgcICQoLDA0ODw==</wsse:Nonce>"##,
+            "<wsu:Created>2026-04-09T12:00:00Z</wsu:Created></wsse:UsernameToken></wsse:Security>",
+        ].joined())
     }
 }
